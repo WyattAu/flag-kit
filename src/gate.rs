@@ -242,8 +242,9 @@ impl HealthSnapshot {
         }
         let mut sorted = self.latencies_ms.clone();
         sorted.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-        let rank = ((sorted.len() as f64) * 0.99).ceil().max(1.0) as usize;
-        sorted.get(rank.min(sorted.len()) - 1).copied()
+        // The estate canonical rank math (algo-stream, A2 absorb): the
+        // float-q contract, previously inline with hand-rolled clamping.
+        algo_stream::nearest_rank_fraction(&sorted, 0.99).copied()
     }
 }
 
@@ -677,7 +678,11 @@ mod tests {
         assert_eq!(d, Decision::Rollback);
         assert_eq!(v.reason, Reason::ErrorRateTooHigh);
         assert_eq!(c.rollout().percentage, 0, "rollback must zero exposure");
-        assert_eq!(c.gate().stage_index(), 0, "gate restarts for the next cycle");
+        assert_eq!(
+            c.gate().stage_index(),
+            0,
+            "gate restarts for the next cycle"
+        );
     }
 
     /// A restart must not hand a failing rollout a clean slate.

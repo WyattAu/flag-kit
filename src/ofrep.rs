@@ -242,7 +242,11 @@ pub struct EvaluationFailure {
     #[serde(rename = "errorCode")]
     pub error_code: ErrorCode,
     /// Human-readable detail for logs.
-    #[serde(default, rename = "errorDetails", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        rename = "errorDetails",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub error_details: Option<String>,
 }
 
@@ -362,7 +366,11 @@ pub struct FlagNotFound {
     #[serde(rename = "errorCode")]
     pub error_code: ErrorCode,
     /// Optional detail.
-    #[serde(default, rename = "errorDetails", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        rename = "errorDetails",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub error_details: Option<String>,
 }
 
@@ -385,7 +393,11 @@ pub struct BulkEvaluationFailure {
     #[serde(rename = "errorCode")]
     pub error_code: ErrorCode,
     /// Optional detail.
-    #[serde(default, rename = "errorDetails", skip_serializing_if = "Option::is_none")]
+    #[serde(
+        default,
+        rename = "errorDetails",
+        skip_serializing_if = "Option::is_none"
+    )]
     pub error_details: Option<String>,
 }
 
@@ -427,7 +439,12 @@ pub fn weak_etag(parts: &[&str]) -> String {
 /// re-download a flag set that did not change.
 #[must_use]
 pub fn if_none_match_hits(header: &str, current: &str) -> bool {
-    let normalize = |s: &str| s.trim().trim_start_matches("W/").trim_matches('"').to_string();
+    let normalize = |s: &str| {
+        s.trim()
+            .trim_start_matches("W/")
+            .trim_matches('"')
+            .to_string()
+    };
     let current = normalize(current);
     header.split(',').any(|candidate| {
         let c = candidate.trim();
@@ -489,7 +506,10 @@ mod tests {
         assert_eq!(req.context.targeting_key(), Some("user-1"));
         assert_eq!(req.context.attributes["plan"], serde_json::json!("free"));
         let back = serde_json::to_string(&req).unwrap();
-        assert!(back.contains("\"custom\""), "unknown attrs must survive: {back}");
+        assert!(
+            back.contains("\"custom\""),
+            "unknown attrs must survive: {back}"
+        );
     }
 
     #[test]
@@ -509,9 +529,10 @@ mod tests {
         assert!(json.get("value").is_some());
         assert!(json.get("errorCode").is_none());
 
-        let json = serde_json::to_value(BulkEntry::Failure(
-            EvaluationFailure::new("b", ErrorCode::TargetingKeyMissing),
-        ))
+        let json = serde_json::to_value(BulkEntry::Failure(EvaluationFailure::new(
+            "b",
+            ErrorCode::TargetingKeyMissing,
+        )))
         .unwrap();
         assert!(json.get("errorCode").is_some());
         assert!(json.get("value").is_none());

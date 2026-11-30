@@ -399,7 +399,11 @@ impl Rollout {
     ///
     /// # Errors
     /// Returns `Err` when `percentage > 100`.
-    pub fn new(flag: FlagName, percentage: u8, salt: impl Into<String>) -> Result<Self, PercentError> {
+    pub fn new(
+        flag: FlagName,
+        percentage: u8,
+        salt: impl Into<String>,
+    ) -> Result<Self, PercentError> {
         if percentage > 100 {
             return Err(PercentError(percentage));
         }
@@ -500,7 +504,11 @@ impl Rollout {
 
 impl fmt::Display for Rollout {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{}@{}% (salt {:?})", self.flag, self.percentage, self.salt)
+        write!(
+            f,
+            "{}@{}% (salt {:?})",
+            self.flag, self.percentage, self.salt
+        )
     }
 }
 

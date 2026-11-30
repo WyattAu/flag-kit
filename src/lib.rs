@@ -53,17 +53,17 @@ pub use error::{FlagError, Result};
 pub use eval::{bucket, bucket_with_org, Evaluator};
 pub use flag::{Flag, FlagChange, FlagName};
 pub use gate::{
-    Decision, HealthGate, HealthSnapshot, Reason as GateReason, RolloutController, Stage, StageError,
-    Verdict,
-};
-pub use ofrep::{
-    BulkEntry, BulkEvaluationFailure, BulkEvaluationSuccess, Context, ErrorCode,
-    EvaluationFailure, EvaluationRequest, EvaluationSuccess, FlagNotFound, FlagValue, Reason,
+    Decision, HealthGate, HealthSnapshot, Reason as GateReason, RolloutController, Stage,
+    StageError, Verdict,
 };
 pub use lifecycle::{
     bucket_salted, bucket_salted_with_org, rollout_decision, AdvanceError, Classification,
     FlagFacts, FlagKind, FlagPolicy, PercentError, Rollout, RolloutDecision, StaleSignal,
     Staleness,
+};
+pub use ofrep::{
+    BulkEntry, BulkEvaluationFailure, BulkEvaluationSuccess, Context, ErrorCode, EvaluationFailure,
+    EvaluationRequest, EvaluationSuccess, FlagNotFound, FlagValue, Reason,
 };
 pub use store::{FlagStore, MemoryFlagStore};
 

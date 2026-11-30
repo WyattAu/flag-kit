@@ -12,6 +12,8 @@ exclude = ["/target"]
 readme = "README.md"
 
 [dependencies]
+# Estate canonical rank math (L0 leaf): the inline p99 math (A2 absorb).
+algo-stream = "0.2.1"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = { version = "2", default-features = false }
