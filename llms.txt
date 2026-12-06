@@ -1,0 +1,14 @@
+# flag-kit
+
+> Feature flags: FlagSet rollout, targeting, audit, OTel. Part of the WyattAu estate: https://wyattsnotes.wyattau.com
+
+## Crates
+
+- [flag-kit](https://docs.rs/flag-kit): v2.0.0, Feature flags: FlagSet rollout, targeting, audit, OTel
+
+## Docs
+
+- [flag-kit site](https://flag-kit.wyattau.com/)
+- [Source](https://github.com/WyattAu/flag-kit)
+- [Wyatt's Notes hub](https://wyattsnotes.wyattau.com/)
+- [Estate tools](https://tools.wyattau.com/)
