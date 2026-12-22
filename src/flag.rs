@@ -110,10 +110,13 @@ pub struct Flag {
     /// Rollout percentage `0..=100`.
     pub percentage: u8,
     /// When the flag was created (chrono feature: `DateTime<Utc>`).
-    #[cfg(feature = "chrono")]
+    #[cfg(all(feature = "chrono", not(feature = "jiff")))]
     pub created_at: Option<chrono::DateTime<chrono::Utc>>,
-    /// When the flag was created (unix timestamp seconds, used when `chrono` feature is disabled).
-    #[cfg(not(feature = "chrono"))]
+    /// When the flag was created (jiff feature: `Timestamp`, the dual-run arm).
+    #[cfg(feature = "jiff")]
+    pub created_at: Option<jiff::Timestamp>,
+    /// When the flag was created (unix timestamp seconds, used when neither `chrono` nor `jiff` feature is enabled).
+    #[cfg(not(any(feature = "chrono", feature = "jiff")))]
     pub created_at: Option<i64>,
 }
 
@@ -138,7 +141,7 @@ impl Flag {
     }
 
     /// Creates a new flag with a creation timestamp.
-    #[cfg(feature = "chrono")]
+    #[cfg(all(feature = "chrono", not(feature = "jiff")))]
     pub fn with_created_at(
         name: FlagName,
         enabled: bool,
@@ -150,8 +153,21 @@ impl Flag {
         Ok(flag)
     }
 
+    /// Creates a new flag with a creation timestamp (jiff arm of the dual run).
+    #[cfg(feature = "jiff")]
+    pub fn with_created_at(
+        name: FlagName,
+        enabled: bool,
+        percentage: u8,
+        created_at: jiff::Timestamp,
+    ) -> Result<Self, FlagError> {
+        let mut flag = Self::new(name, enabled, percentage)?;
+        flag.created_at = Some(created_at);
+        Ok(flag)
+    }
+
     /// Creates a new flag with a creation timestamp (unix seconds).
-    #[cfg(not(feature = "chrono"))]
+    #[cfg(not(any(feature = "chrono", feature = "jiff")))]
     pub fn with_created_at(
         name: FlagName,
         enabled: bool,
@@ -208,7 +224,7 @@ impl FlagChange {
     }
 
     /// Creates a new change with `when = now` (requires `chrono`).
-    #[cfg(feature = "chrono")]
+    #[cfg(all(feature = "chrono", not(feature = "jiff")))]
     pub fn now(name: FlagName, old: bool, new: bool, who: impl Into<String>) -> Self {
         Self {
             name,
@@ -216,6 +232,18 @@ impl FlagChange {
             new,
             who: who.into(),
             when: chrono::Utc::now().timestamp(),
+        }
+    }
+
+    /// Creates a new change with `when = now` (jiff arm of the dual run).
+    #[cfg(feature = "jiff")]
+    pub fn now(name: FlagName, old: bool, new: bool, who: impl Into<String>) -> Self {
+        Self {
+            name,
+            old,
+            new,
+            who: who.into(),
+            when: jiff::Timestamp::now().as_second(),
         }
     }
 

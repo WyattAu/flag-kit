@@ -252,12 +252,16 @@ impl FlagStore for SqliteFlagStore {
             name: flag_name,
             enabled: enabled != 0,
             percentage: pct,
-            #[cfg(feature = "chrono")]
+            #[cfg(all(feature = "chrono", not(feature = "jiff")))]
             created_at: created_at.map(|ts| {
                 use chrono::{TimeZone, Utc};
                 Utc.timestamp_opt(ts, 0).single().unwrap_or_else(Utc::now)
             }),
-            #[cfg(not(feature = "chrono"))]
+            #[cfg(feature = "jiff")]
+            created_at: created_at.map(|ts| {
+                jiff::Timestamp::from_second(ts).unwrap_or_else(|_| jiff::Timestamp::now())
+            }),
+            #[cfg(not(any(feature = "chrono", feature = "jiff")))]
             created_at,
         })
     }
@@ -274,11 +278,15 @@ impl FlagStore for SqliteFlagStore {
         let conn = self.conn.clone();
         let guard = conn.lock().await;
         let ts: Option<i64> = {
-            #[cfg(feature = "chrono")]
+            #[cfg(all(feature = "chrono", not(feature = "jiff")))]
             {
                 flag.created_at.map(|dt| dt.timestamp())
             }
-            #[cfg(not(feature = "chrono"))]
+            #[cfg(feature = "jiff")]
+            {
+                flag.created_at.map(|ts| ts.as_second())
+            }
+            #[cfg(not(any(feature = "chrono", feature = "jiff")))]
             {
                 flag.created_at
             }
@@ -322,12 +330,17 @@ impl FlagStore for SqliteFlagStore {
                             name: fname,
                             enabled: enabled != 0,
                             percentage: pct,
-                            #[cfg(feature = "chrono")]
+                            #[cfg(all(feature = "chrono", not(feature = "jiff")))]
                             created_at: created_at.map(|ts| {
                                 use chrono::{TimeZone, Utc};
                                 Utc.timestamp_opt(ts, 0).single().unwrap_or_else(Utc::now)
                             }),
-                            #[cfg(not(feature = "chrono"))]
+                            #[cfg(feature = "jiff")]
+                            created_at: created_at.map(|ts| {
+                                jiff::Timestamp::from_second(ts)
+                                    .unwrap_or_else(|_| jiff::Timestamp::now())
+                            }),
+                            #[cfg(not(any(feature = "chrono", feature = "jiff")))]
                             created_at,
                         });
                     }

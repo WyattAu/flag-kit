@@ -116,7 +116,7 @@ fn knob_set_percentage_rejects_out_of_range() {
 
 // --- Flag::with_created_at -----------------------------------------------
 
-#[cfg(not(feature = "chrono"))]
+#[cfg(not(any(feature = "chrono", feature = "jiff")))]
 #[test]
 fn knob_with_created_at_default_none_vs_set_some() {
     let name = FlagName::new("matrix_created").unwrap();
@@ -135,7 +135,27 @@ fn knob_with_created_at_default_none_vs_set_some() {
     );
 }
 
-#[cfg(feature = "chrono")]
+#[cfg(feature = "jiff")]
+#[test]
+fn knob_with_created_at_default_none_vs_set_some() {
+    let name = FlagName::new("matrix_created").unwrap();
+
+    let plain = Flag::new(name.clone(), true, 50).unwrap();
+    assert_eq!(
+        plain.created_at, None,
+        "default must leave created_at unset"
+    );
+
+    let ts = jiff::Timestamp::from_second(1_700_000_000).unwrap();
+    let stamped = Flag::with_created_at(name, true, 50, ts).unwrap();
+    assert_eq!(
+        stamped.created_at,
+        Some(ts),
+        "with_created_at must make the timestamp observable"
+    );
+}
+
+#[cfg(all(feature = "chrono", not(feature = "jiff")))]
 #[test]
 fn knob_with_created_at_default_none_vs_set_some() {
     use chrono::TimeZone;
