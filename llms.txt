@@ -1,0 +1,11 @@
+# flag-kit
+
+> <!-- gen-agents-md v1 managed: begin (regenerate with scripts/gen-agents-md.py) --> Generated 2026-12-09 from engineering-standards/estate.yml.
+
+- [CHRONO-JIFF-DUALRUN.md](CHRONO-JIFF-DUALRUN.md)
+- [Cargo.toml](Cargo.toml)
+- [PATTERN_ADOPTION.md](PATTERN_ADOPTION.md)
+- [REQUIREMENTS.md](REQUIREMENTS.md)
+- [THREAT-MODEL.md](THREAT-MODEL.md)
+- [src](src/)
+- [tests](tests/)
