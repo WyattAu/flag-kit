@@ -20,11 +20,10 @@ thiserror = { version = "2", default-features = false }
 tokio = { version = "1", features = ["rt", "sync", "macros"] }
 dashmap = "6"
 async-trait = "0.1"
-chrono = { version = "0.4", features = ["serde"], optional = true }
-# Dual-run switch (CHRONO-JIFF-DUALRUN.md): jiff 1.1 beside chrono. The
-# `jiff` feature selects jiff's `Timestamp` for `Flag::created_at` and the
-# store conversions; chrono stays the default. Enabling both selects jiff.
-jiff = { version = "1.1", features = ["serde"], optional = true }
+# CHRONO-JIFF-DUALRUN.md deletion step (RUSTSEC-2026-0543): jiff 1.1 is the
+# only time engine; `Flag::created_at` is `Timestamp` and the store maps i64
+# seconds. The chrono dual-run arm is deleted (0-mismatch evidence in the doc).
+jiff = { version = "1.1", features = ["serde"] }
 tracing = { version = "0.1", optional = true }
 # Flag-name validation is delegated to validkit::FlagName (single source
 # of truth for the `^[a-z][a-z0-9_]*$` rule across the workspace).
@@ -39,10 +38,6 @@ criterion = { version = "0.5", features = ["html_reports", "async_tokio"] }
 [features]
 default = ["std"]
 std = ["thiserror/std"]
-chrono = ["dep:chrono"]
-# Dual-run switch (CHRONO-JIFF-DUALRUN.md): jiff arm of the created_at type
-# and the store conversions. Non-default; chrono stays the default.
-jiff = ["dep:jiff"]
 # Regex-backed validation inside validkit (flag-kit no longer carries its
 # own regex engine; this forwards to `validkit/regex`).
 regex = ["validkit/regex"]

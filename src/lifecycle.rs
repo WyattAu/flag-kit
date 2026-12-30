@@ -308,7 +308,7 @@ impl FlagPolicy {
 
     /// Classifies a stored [`Flag`], using its `created_at` for age.
     ///
-    /// When the flag carries no timestamp (non-`chrono` builds) the age is
+    /// When the flag carries no timestamp (`created_at` is `None`) the age is
     /// unknown, which is reported as `Fresh` rather than guessed.
     #[must_use]
     pub fn classify_flag(&self, flag: &Flag, facts: FlagFacts) -> Classification {
