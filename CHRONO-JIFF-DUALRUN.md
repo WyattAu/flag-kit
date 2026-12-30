@@ -93,3 +93,11 @@ extremes (plus or minus 253402300799/800), and `i64::MIN`/`i64::MAX`.
   jiff arm wins), so cargo emits its `unused_dependencies` manifest warning.
   That is inherent to the dual-run phase and disappears with the deletion
   step above.
+
+## Deletion executed (lane J1, RUSTSEC-2026-0543)
+
+The documented deletion step is applied (77876a5, version 3.0.0): chrono
+left the dependency graph, jiff is the only engine, the dual-run
+differential harness is retired. Classified-delta notes above are retained
+as the migration evidence. The advisory deny (cargo deny advisories,
+RUSTSEC-2026-0543) is clear.
